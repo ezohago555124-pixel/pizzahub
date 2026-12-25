@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>بيتزا هب — وصفات البيتزا للجميع</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #fffaf5; color: #1f2937; }
+    header {
+      background: #991b1b;
+      color: #fff;
+      padding: 24px 16px;
+      text-align: center;
+    }
+    header h1 { margin: 0 0 6px; font-size: 26px; }
+    header p { margin: 0; opacity: 0.9; font-size: 14px; }
+    .container { max-width: 960px; margin: 0 auto; padding: 20px 16px 48px; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+      align-items: center;
+    }
+    input[type="search"] {
+      flex: 1;
+      min-width: 220px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid #e5e7eb;
+      font-size: 15px;
+      background: #fff;
+    }
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; }
+    .filter-btn {
+      padding: 9px 14px;
+      border-radius: 999px;
+      border: 1px solid #fecaca;
+      background: #fff;
+      color: #991b1b;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .filter-btn.active { background: #991b1b; color: #fff; border-color: #991b1b; }
+    .servings-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+    }
+    .servings-box input { width: 58px; padding: 4px 6px; border: 1px solid #d1d5db; border-radius: 6px; text-align: center; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 14px;
+      border: 1px solid #f3f4f6;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.05);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .card-body { padding: 16px; flex: 1; display: flex; flex-direction: column; }
+    .tag {
+      align-self: flex-start;
+      background: #fef2f2;
+      color: #b91c1c;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .card h2 { margin: 0 0 6px; font-size: 19px; }
+    .meta { color: #6b7280; font-size: 13px; margin-bottom: 12px; }
+    .card-actions { margin-top: auto; display: flex; gap: 8px; }
+    button.primary {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 9px;
+      background: #dc2626;
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.primary:hover { background: #b91c1c; }
+    button.fav {
+      padding: 10px 12px;
+      border: 1px solid #e5e7eb;
+      border-radius: 9px;
+      background: #fff;
+      cursor: pointer;
+      font-size: 15px;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      max-width: 560px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      border-radius: 16px;
+      padding: 22px;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .modal-head h3 { margin: 0; font-size: 21px; }
+    .close-btn { border: none; background: #f3f4f6; border-radius: 8px; padding: 6px 12px; cursor: pointer; font-weight: 700; }
+    ul, ol { padding-right: 20px; line-height: 1.7; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🍕 بيتزا هب</h1>
+    <p>وصفات بيتزا منزلية للجميع — عدّل عدد الأشخاص واحسب المقادير تلقائيًا</p>
+  </header>
+
+  <main class="container">
+    <div class="controls">
+      <input type="search" id="search" placeholder="ابحث عن وصفة أو مكوّن (مثال: ريحان، حار، فطر)...">
+      <div class="filters">
+        <button class="filter-btn active" data-cat="all">الكل</button>
+        <button class="filter-btn" data-cat="كلاسيك">كلاسيك</button>
+        <button class="filter-btn" data-cat="نباتي">نباتي</button>
+        <button class="filter-btn" data-cat="حار">حار</button>
+        <button class="filter-btn" data-cat="مفضلة">المفضلة</button>
+      </div>
+      <div class="servings-box">
+        <label for="servings">الأشخاص:</label>
+        <input type="number" id="servings" min="1" max="20" value="4">
+      </div>
+    </div>
+
+    <div class="grid" id="grid"></div>
+  </main>
+
+  <div class="modal-backdrop" id="modal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="m-title"></h3>
+        <button class="close-btn" id="m-close">إغلاق</button>
+      </div>
+      <p class="meta" id="m-meta"></p>
+      <h4>المقادير (مضبوطة على <span id="m-servings">4</span> أشخاص)</h4>
+      <ul id="m-ingredients"></ul>
+      <h4>خطوات التحضير</h4>
+      <ol id="m-steps"></ol>
+    </div>
+  </div>
+
+  <script>
+    const RECIPES = [
+      {
+        id: 'margherita',
+        name: 'بيتزا مارغريتا أصلية',
+        category: 'كلاسيك',
+        time: '25 دقيقة + تخمير',
+        baseServings: 4,
+        ingredients: [
+          { item: 'دقيق خبز (غرام)', qty: 500 },
+          { item: 'ماء فاتر (مل)', qty: 320 },
+          { item: 'موزاريلا طازجة (غرام)', qty: 250 },
+          { item: 'صلصة طماطم (مل)', qty: 180 },
+          { item: 'أوراق ريحان طازجة', qty: 12 }
+        ],
+        steps: [
+          'اعجن الدقيق مع الماء والخميرة والملح وزيت الزيتون حتى تصبح العجينة ناعمة.',
+          'افرد العجينة برفق، أضف صلصة الطماطم والموزاريلا، واخبزها على أعلى حرارة 10–12 دقيقة.',
+          'زيّن بالريحان الطازج وقدّمها فورًا.'
+        ]
+      },
+      {
+        id: 'pepperoni-hot',
+        name: 'بيتزا بيبروني وعسل حار',
+        category: 'حار',
+        time: '30 دقيقة',
+        baseServings: 4,
+        ingredients: [
+          { item: 'عجينة بيتزا جاهزة (غرام)', qty: 500 },
+          { item: 'شرائح بيبروني (غرام)', qty: 140 },
+          { item: 'جبن موزاريلا مبشور (غرام)', qty: 240 },
+          { item: 'رقائق فلفل حار (ملعقة صغيرة)', qty: 1 },
+          { item: 'رشة عسل (ملعقة كبيرة)', qty: 2 }
+        ],
+        steps: [
+          'ادهن العجينة بالصلصة ورش نصف كمية الجبن ثم وزّع البيبروني والفلفل الحار.',
+          'اخبز حتى تتحمر الأطراف وتذوب الجبنة، ثم أضف خيطًا رفيعًا من العسل.'
+        ]
+      },
+      {
+        id: 'veggie-mushroom',
+        name: 'بيتزا خضار وفطر مشوي',
+        category: 'نباتي',
+        time: '35 دقيقة',
+        baseServings: 4,
+        ingredients: [
+          { item: 'عجينة بيتزا (غرام)', qty: 500 },
+          { item: 'فطر طازج مقطع (غرام)', qty: 200 },
+          { item: 'فلفل ألوان (غرام)', qty: 150 },
+          { item: 'زيتون أسود (غرام)', qty: 80 },
+          { item: 'جبن موزاريلا (غرام)', qty: 220 }
+        ],
+        steps: [
+          'شوّح الفطر سريعًا لتقليل رطوبته قبل وضعه على العجينة.',
+          'رتّب الخضار والزيتون فوق الصلصة والجبن واخبز حتى تصبح القاعدة مقرمشة.'
+        ]
+      }
+    ];
+
+    let activeCat = 'all';
+    let favorites = JSON.parse(localStorage.getItem('pizzahub_favs') || '[]');
+
+    const grid = document.getElementById('grid');
+    const searchInput = document.getElementById('search');
+    const servingsInput = document.getElementById('servings');
+    const modal = document.getElementById('modal');
+
+    function getFactor() {
+      const n = Math.max(1, Math.min(20, parseInt(servingsInput.value || '4', 10)));
+      return n / 4;
+    }
+
+    function toggleFav(id) {
+      favorites = favorites.includes(id) ? favorites.filter(x => x !== id) : [...favorites, id];
+      localStorage.setItem('pizzahub_favs', JSON.stringify(favorites));
+      render();
+    }
+
+    function openRecipe(id) {
+      const r = RECIPES.find(x => x.id === id);
+      const factor = getFactor();
+      document.getElementById('m-title').textContent = r.name;
+      document.getElementById('m-meta').textContent = `${r.category} • ${r.time}`;
+      document.getElementById('m-servings').textContent = Math.round(r.baseServings * factor);
+      document.getElementById('m-ingredients').innerHTML = r.ingredients
+        .map(ing => `<li>${ing.item}: <strong>${Math.max(1, Math.round(ing.qty * factor))}</strong></li>`)
+        .join('');
+      document.getElementById('m-steps').innerHTML = r.steps.map(s => `<li>${s}</li>`).join('');
+      modal.classList.add('open');
+    }
+
+    function render() {
+      const q = searchInput.value.trim().toLowerCase();
+      const items = RECIPES.filter(r => {
+        const catOk =
+          activeCat === 'all' ||
+          (activeCat === 'مفضلة' ? favorites.includes(r.id) : r.category === activeCat);
+        const searchOk =
+          !q ||
+          r.name.toLowerCase().includes(q) ||
+          r.ingredients.some(i => i.item.toLowerCase().includes(q));
+        return catOk && searchOk;
+      });
+
+      grid.innerHTML = items.length
+        ? items.map(r => `
+            <article class="card">
+              <div class="card-body">
+                <span class="tag">${r.category}</span>
+                <h2>${r.name}</h2>
+                <div class="meta">⏱️ ${r.time}</div>
+                <div class="card-actions">
+                  <button class="primary" onclick="openRecipe('${r.id}')">عرض الوصفة</button>
+                  <button class="fav" onclick="toggleFav('${r.id}')">${favorites.includes(r.id) ? '❤️' : '🤍'}</button>
+                </div>
+              </div>
+            </article>
+          `).join('')
+        : '<p>لا توجد وصفات مطابقة لبحثك حاليًا.</p>';
+    }
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeCat = btn.dataset.cat;
+        render();
+      });
+    });
+
+    searchInput.addEventListener('input', render);
+    servingsInput.addEventListener('input', render);
+    document.getElementById('m-close').addEventListener('click', () => modal.classList.remove('open'));
+    modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
+
+    render();
+  </script>
+</body>
+</html>
